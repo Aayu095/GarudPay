@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GarudPay — Fraud Ka Ant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400;1,600&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ─── TOKENS ─── */
+:root {
+  --ink:       #0e1a12;
+  --forest:    #1a2e20;
+  --moss:      #2d4a35;
+  --sage:      #4a7c59;
+  --gold:      #c9a84c;
+  --gold-lt:   #e2c87a;
+  --cream:     #f5f0e8;
+  --parchment: #ede5d0;
+  --ivory:     #faf7f0;
+  --red-warm:  #8b3a2f;
+  --red-lt:    rgba(139,58,47,0.12);
+  --muted:     #7a8c7e;
+  --border:    rgba(201,168,76,0.2);
+  --card-bg:   rgba(26,46,32,0.6);
+  --glass:     rgba(245,240,232,0.04);
+  --glass-b:   rgba(245,240,232,0.08);
+}
+
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:'DM Sans',sans-serif;
+  background:var(--ink);
+  color:var(--cream);
+  overflow-x:hidden;
+  cursor:none;
+}
+::selection{background:var(--gold);color:var(--ink)}
+
+/* ─── CUSTOM CURSOR ─── */
+#cur{position:fixed;width:10px;height:10px;border-radius:50%;background:var(--gold);pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .18s,height .18s,background .2s;mix-blend-mode:difference}
+#cur-r{position:fixed;width:34px;height:34px;border-radius:50%;border:1px solid rgba(201,168,76,.45);pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:all .13s ease}
+
+/* ─── SCROLLBAR ─── */
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-track{background:var(--ink)}
+::-webkit-scrollbar-thumb{background:var(--gold);border-radius:2px}
+
+/* ─── TICKER ─── */
+.ticker-wrap{
+  position:fixed;top:0;width:100%;z-index:200;
+  background:var(--red-warm);
+  padding:8px 0;overflow:hidden;
+  border-bottom:1px solid rgba(255,255,255,.08);
+}
+.ticker-track{display:flex;gap:64px;white-space:nowrap;animation:tick 30s linear infinite}
+.ticker-track span{font-family:'DM Mono',monospace;font-size:11px;color:rgba(255,255,255,.9);letter-spacing:.3px}
+.ticker-track .sep{color:rgba(255,255,255,.3)}
+@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* ─── NAV ─── */
+nav{
+  position:fixed;top:33px;width:100%;z-index:100;
+  padding:0 56px;height:68px;
+  display:flex;align-items:center;justify-content:space-between;
+  background:rgba(14,26,18,.85);
+  backdrop-filter:blur(24px);
+  border-bottom:1px solid var(--border);
+}
+.logo{
+  font-family:'Playfair Display',serif;font-weight:700;font-size:24px;
+  color:var(--gold-lt);letter-spacing:.5px;
+}
+.logo span{font-style:italic;color:var(--cream);font-weight:400}
+.nav-links{display:flex;gap:32px;list-style:none}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:14px;font-weight:500;transition:color .2s;letter-spacing:.2px}
+.nav-links a:hover{color:var(--cream)}
+.nav-btn{
+  background:var(--gold);color:var(--ink);border:none;
+  padding:10px 24px;border-radius:8px;
+  font-family:'DM Sans',sans-serif;font-weight:600;font-size:14px;
+  cursor:none;transition:all .2s;letter-spacing:.3px;
+}
+.nav-btn:hover{background:var(--gold-lt);transform:translateY(-1px);box-shadow:0 6px 20px rgba(201,168,76,.3)}
+
+/* ─── SECTIONS COMMON ─── */
+section{position:relative;z-index:1}
+.tag{
+  display:inline-block;
+  font-family:'DM Mono',monospace;font-size:11px;
+  color:var(--gold);text-transform:uppercase;letter-spacing:2.5px;
+  margin-bottom:16px;
+}
+h1,h2,h3{font-family:'Playfair Display',serif;letter-spacing:-.5px;line-height:1.1}
+
+/* ─── HERO ─── */
+.hero{
+  min-height:100vh;
+  padding:160px 56px 100px;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:80px;
+  align-items:center;
+  max-width:1300px;
+  margin:0 auto;
+}
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:9px;
+  background:rgba(201,168,76,.1);border:1px solid rgba(201,168,76,.25);
+  border-radius:100px;padding:7px 16px;margin-bottom:32px;
+}
+.eyebrow-dot{width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px var(--gold);animation:pdot 2s ease-in-out infinite}
+@keyframes pdot{0%,100%{opacity:1}50%{opacity:.3}}
+.eyebrow-text{font-family:'DM Mono',monospace;font-size:11px;color:var(--gold);letter-spacing:1.2px;text-transform:uppercase}
+
+.hero h1{
+  font-size:clamp(48px,5.5vw,80px);
+  font-weight:900;line-height:1.0;margin-bottom:28px;
+  color:var(--ivory);
+}
+.hero h1 em{font-style:italic;color:var(--gold-lt)}
+.hero h1 .sub-h{
+  display:block;
+  font-size:.35em;font-weight:400;font-style:italic;
+  color:var(--muted);margin-top:12px;letter-spacing:.5px;
+}
+
+.hero-p{
+  font-size:17px;color:var(--muted);line-height:1.7;
+  max-width:460px;margin-bottom:40px;
+}
+.hero-p strong{color:var(--cream);font-weight:500}
+
+.hero-ctas{display:flex;gap:14px;margin-bottom:52px;flex-wrap:wrap}
+.btn-gold{
+  display:inline-flex;align-items:center;gap:10px;
+  background:var(--gold);color:var(--ink);border:none;
+  padding:14px 28px;border-radius:10px;
+  font-family:'DM Sans',sans-serif;font-weight:700;font-size:15px;
+  cursor:none;text-decoration:none;transition:all .22s;
+  box-shadow:0 4px 20px rgba(201,168,76,.25);
+}
+.btn-gold:hover{background:var(--gold-lt);transform:translateY(-2px);box-shadow:0 10px 32px rgba(201,168,76,.4)}
+.btn-ghost{
+  display:inline-flex;align-items:center;gap:10px;
+  background:transparent;color:var(--cream);
+  border:1px solid var(--border);
+  padding:14px 28px;border-radius:10px;
+  font-family:'DM Sans',sans-serif;font-weight:600;font-size:15px;
+  cursor:none;text-decoration:none;transition:all .22s;
+}
+.btn-ghost:hover{background:var(--glass);border-color:rgba(201,168,76,.4);transform:translateY(-2px)}
+
+.hero-metrics{display:flex;gap:40px}
+.metric-val{
+  font-family:'Playfair Display',serif;
+  font-size:32px;font-weight:700;color:var(--ivory);
+  line-height:1;display:block;margin-bottom:4px;
+}
+.metric-val em{color:var(--gold);font-style:normal}
+.metric-lbl{font-size:12px;color:var(--muted);font-weight:400}
+
+/* ─── HERO RIGHT: 3D PHONE ─── */
+.hero-visual{position:relative;display:flex;align-items:center;justify-content:center;height:620px}
+
+/* Decorative rings */
+.ring{position:absolute;border-radius:50%;pointer-events:none}
+.ring-1{width:500px;height:500px;border:1px solid rgba(201,168,76,.06);animation:rspin1 40s linear infinite}
+.ring-2{width:380px;height:380px;border:1px solid rgba(201,168,76,.08);animation:rspin1 28s linear infinite reverse}
+.ring-1::after{content:'';position:absolute;top:-4px;left:50%;width:8px;height:8px;border-radius:50%;background:var(--gold);transform:translateX(-50%);box-shadow:0 0 12px var(--gold)}
+.ring-2::after{content:'';position:absolute;bottom:-3px;right:30px;width:6px;height:6px;border-radius:50%;background:var(--gold-lt);box-shadow:0 0 8px var(--gold-lt)}
+@keyframes rspin1{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+
+/* Phone */
+.phone{
+  width:268px;height:540px;
+  background:linear-gradient(160deg,#1e2d23 0%,#111a15 100%);
+  border-radius:38px;
+  border:1px solid rgba(201,168,76,.25);
+  overflow:hidden;
+  box-shadow:0 48px 96px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.04),inset 0 1px 0 rgba(255,255,255,.06);
+  animation:flt 6s ease-in-out infinite;
+  position:relative;z-index:2;
+}
+@keyframes flt{0%,100%{transform:rotateY(-7deg) rotateX(3deg) translateY(0)}50%{transform:rotateY(-5deg) rotateX(2deg) translateY(-16px)}}
+.notch{width:80px;height:24px;background:var(--ink);border-radius:0 0 14px 14px;margin:0 auto;position:relative;z-index:2}
+.pscreen{padding:12px 14px 16px;height:calc(100% - 24px);display:flex;flex-direction:column;gap:10px;overflow:hidden}
+
+.prow{display:flex;justify-content:space-between;align-items:center}
+.p-greet{font-size:12px;color:var(--muted)}
+.p-avatar{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--forest),var(--gold));display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--gold-lt)}
+
+.p-bal-card{
+  background:linear-gradient(135deg,rgba(201,168,76,.15),rgba(26,46,32,.5));
+  border:1px solid rgba(201,168,76,.2);border-radius:16px;padding:14px;
+}
+.p-bal-lbl{font-size:10px;color:var(--muted);margin-bottom:2px}
+.p-bal-amt{font-family:'Playfair Display',serif;font-size:26px;font-weight:700;color:var(--ivory);letter-spacing:-1px}
+.p-protected{font-size:9px;color:var(--gold);margin-top:2px;display:flex;align-items:center;gap:4px}
+
+.p-actions{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px}
+.p-act{background:rgba(245,240,232,.04);border:1px solid rgba(245,240,232,.07);border-radius:10px;padding:8px 4px;text-align:center}
+.p-act-ico{font-size:16px}
+.p-act-lbl{font-size:8px;color:var(--muted);margin-top:2px}
+
+.p-section-lbl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;font-family:'DM Mono',monospace}
+
+.p-tx{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.04)}
+.p-tx:last-child{border-bottom:none}
+.p-tx-ico{width:30px;height:30px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.p-tx-ico.g{background:rgba(74,124,89,.15)}
+.p-tx-ico.w{background:rgba(201,168,76,.12)}
+.p-tx-info{flex:1}
+.p-tx-name{font-size:11px;font-weight:600;color:var(--cream)}
+.p-tx-time{font-size:9px;color:var(--muted)}
+.p-tx-amt{font-size:12px;font-weight:700}
+.cr{color:#6dbf85}.db{color:var(--cream)}.saved{color:var(--gold)}
+
+/* Floating chips */
+.chip{
+  position:absolute;
+  background:rgba(14,26,18,.96);
+  border:1px solid var(--border);
+  border-radius:12px;padding:10px 14px;
+  backdrop-filter:blur(16px);
+  box-shadow:0 12px 40px rgba(0,0,0,.5);
+  z-index:3;pointer-events:none;
+}
+.chip-vault{right:-40px;bottom:-10px;min-width:170px;border-color:rgba(201,168,76,.3);background:linear-gradient(135deg,rgba(201,168,76,.12),rgba(14,26,18,.96));animation:cflt1 4s ease-in-out infinite}
+.chip-score{left:-60px;top:60px;min-width:150px;animation:cflt2 5s ease-in-out infinite}
+@keyframes cflt1{0%,100%{transform:translateY(0) rotate(1deg)}50%{transform:translateY(-10px) rotate(-1deg)}}
+@keyframes cflt2{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.chip-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;margin-bottom:3px}
+.chip-val{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;line-height:1}
+.chip-sub{font-size:9px;color:var(--muted);margin-top:2px}
+.chip-dot{display:inline-block;width:5px;height:5px;border-radius:50%;margin-right:5px}
+.dot-red{background:var(--red-warm);box-shadow:0 0 6px var(--red-warm)}
+.dot-gold{background:var(--gold);box-shadow:0 0 6px var(--gold)}
+
+/* ─── FEATURE SWITCHER (Razorpay style) ─── */
+.features-section{padding:120px 56px;max-width:1300px;margin:0 auto}
+.features-section .section-hdr{margin-bottom:80px}
+.section-hdr h2{font-size:clamp(36px,4vw,56px);font-weight:700;color:var(--ivory);margin-bottom:14px}
+.section-hdr p{font-size:17px;color:var(--muted);max-width:500px;line-height:1.65}
+
+.feat-switcher{display:grid;grid-template-columns:380px 1fr;gap:80px;align-items:flex-start}
+
+/* Left tabs */
+.feat-tabs{display:flex;flex-direction:column;gap:4px;position:sticky;top:120px}
+.feat-tab{
+  padding:20px 24px;border-radius:14px;cursor:none;
+  border:1px solid transparent;
+  transition:all .3s;position:relative;overflow:hidden;
+}
+.feat-tab::before{
+  content:'';position:absolute;left:0;top:0;bottom:0;width:3px;
+  background:var(--gold);border-radius:0 2px 2px 0;
+  transform:scaleY(0);transform-origin:bottom;transition:transform .3s ease;
+}
+.feat-tab.active::before{transform:scaleY(1)}
+.feat-tab.active{
+  background:rgba(201,168,76,.06);
+  border-color:rgba(201,168,76,.2);
+}
+.feat-tab:hover:not(.active){background:rgba(245,240,232,.03)}
+.feat-tab-icon{font-size:22px;margin-bottom:10px;display:block}
+.feat-tab-name{
+  font-family:'Playfair Display',serif;
+  font-size:18px;font-weight:600;color:var(--ivory);
+  margin-bottom:6px;transition:color .3s;
+}
+.feat-tab.active .feat-tab-name{color:var(--gold-lt)}
+.feat-tab-desc{font-size:13px;color:var(--muted);line-height:1.55;max-height:0;overflow:hidden;transition:max-height .4s ease,opacity .3s;opacity:0}
+.feat-tab.active .feat-tab-desc{max-height:100px;opacity:1}
+
+/* Right panel */
+.feat-panel-wrap{position:relative;min-height:560px}
+.feat-panel{
+  position:absolute;inset:0;
+  opacity:0;transform:translateY(24px) scale(.98);
+  transition:opacity .45s ease,transform .45s ease;
+  pointer-events:none;
+}
+.feat-panel.active{
+  opacity:1;transform:translateY(0) scale(1);
+  pointer-events:auto;position:relative;
+}
+
+/* Panel inner card */
+.panel-card{
+  background:linear-gradient(145deg,var(--forest) 0%,rgba(14,26,18,.9) 100%);
+  border:1px solid var(--border);border-radius:28px;
+  overflow:hidden;height:520px;position:relative;
+}
+.panel-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent);
+}
+
+/* Panel mock UIs */
+.panel-ui{padding:36px;height:100%;display:flex;flex-direction:column;gap:20px}
+.panel-label{
+  font-family:'DM Mono',monospace;font-size:10px;
+  color:var(--gold);text-transform:uppercase;letter-spacing:2px;
+}
+.panel-title{
+  font-family:'Playfair Display',serif;
+  font-size:28px;font-weight:700;color:var(--ivory);line-height:1.2;
+}
+
+/* Signal bars UI */
+.sig-bars{display:flex;flex-direction:column;gap:12px;margin-top:8px}
+.sig-bar-row{display:flex;align-items:center;gap:14px}
+.sig-bar-lbl{font-size:13px;color:var(--cream);width:180px;flex-shrink:0}
+.sig-bar-track{flex:1;height:8px;background:rgba(255,255,255,.07);border-radius:4px;overflow:hidden}
+.sig-bar-fill{height:100%;border-radius:4px;transition:width 1s ease}
+.sig-bar-fill.red{background:linear-gradient(90deg,#8b3a2f,#c0453a)}
+.sig-bar-fill.amber{background:linear-gradient(90deg,#8b6a1a,var(--gold))}
+.sig-bar-fill.green{background:linear-gradient(90deg,#2d5e3c,#4a9b63)}
+.sig-bar-val{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);width:32px;text-align:right}
+
+/* Vault mock */
+.vault-mock{
+  background:rgba(201,168,76,.06);border:1px solid rgba(201,168,76,.2);
+  border-radius:20px;padding:24px;text-align:center;margin-top:8px;
+}
+.vault-ico{font-size:48px;margin-bottom:12px}
+.vault-mock-amt{font-family:'Playfair Display',serif;font-size:38px;font-weight:700;color:var(--ivory);letter-spacing:-1px;margin-bottom:8px}
+.vault-mock-lbl{font-size:13px;color:var(--muted);margin-bottom:20px}
+.vault-timer-bar{height:6px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden;margin-bottom:8px}
+.vault-timer-fill{height:100%;background:linear-gradient(90deg,#4a7c59,var(--gold));animation:vdrain 20s linear infinite;border-radius:3px}
+@keyframes vdrain{from{width:100%}to{width:0%}}
+.vault-timer-txt{font-family:'DM Mono',monospace;font-size:12px;color:var(--muted)}
+
+/* Override mock */
+.override-checks{display:flex;flex-direction:column;gap:12px;margin-top:8px}
+.ov-check{
+  display:flex;align-items:flex-start;gap:12px;
+  background:rgba(245,240,232,.03);border:1px solid rgba(245,240,232,.07);
+  border-radius:12px;padding:14px 16px;
+  font-size:13px;color:var(--muted);line-height:1.45;
+}
+.ov-box{
+  width:18px;height:18px;border-radius:4px;
+  border:1px solid rgba(201,168,76,.4);flex-shrink:0;margin-top:1px;
+  display:flex;align-items:center;justify-content:center;font-size:11px;
+}
+.ov-box.checked{background:rgba(201,168,76,.2);color:var(--gold);border-color:var(--gold)}
+
+/* Fraud registry mock */
+.registry-list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.reg-entry{
+  display:flex;align-items:center;gap:12px;
+  background:rgba(245,240,232,.03);border:1px solid rgba(245,240,232,.06);
+  border-radius:10px;padding:12px 16px;
+}
+.reg-entry.flagged{border-color:rgba(139,58,47,.3);background:rgba(139,58,47,.06)}
+.reg-ico{font-size:18px;flex-shrink:0}
+.reg-info{flex:1}
+.reg-name{font-size:13px;font-weight:600;color:var(--cream)}
+.reg-sub{font-size:11px;color:var(--muted)}
+.reg-badge{font-size:10px;padding:3px 8px;border-radius:20px;font-weight:600;font-family:'DM Mono',monospace}
+.badge-block{background:rgba(139,58,47,.2);color:#e07060;border:1px solid rgba(139,58,47,.3)}
+.badge-safe{background:rgba(74,124,89,.15);color:#6dbf85;border:1px solid rgba(74,124,89,.3)}
+
+/* ─── VAULT EXPLAINER ─── */
+.vault-section{
+  padding:120px 56px;
+  background:linear-gradient(180deg,var(--ink) 0%,rgba(14,26,18,.5) 50%,var(--ink) 100%);
+}
+.vault-inner{max-width:1200px;margin:0 auto}
+.vault-grid{display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:center;margin-top:72px}
+
+.vault-story h3{font-size:clamp(28px,3vw,40px);font-weight:700;color:var(--ivory);margin-bottom:20px;line-height:1.15}
+.vault-story p{font-size:16px;color:var(--muted);line-height:1.75;margin-bottom:18px}
+.vault-story blockquote{
+  border-left:3px solid var(--gold);padding-left:22px;
+  font-family:'Playfair Display',serif;font-size:19px;font-style:italic;
+  color:var(--cream);line-height:1.55;margin:28px 0;
+}
+.vault-nums{display:flex;gap:36px;margin-top:36px}
+.vn-val{font-family:'Playfair Display',serif;font-size:36px;font-weight:700;display:block;line-height:1}
+.vn-val.red{color:#c0453a}
+.vn-val.green{color:#4a9b63}
+.vn-val.gold{color:var(--gold)}
+.vn-lbl{font-size:12px;color:var(--muted);margin-top:4px}
+
+/* Vault demo card */
+.vault-demo{
+  background:linear-gradient(145deg,#1a2e20,#111a15);
+  border:1px solid var(--border);border-radius:28px;
+  padding:36px;position:relative;overflow:hidden;
+}
+.vault-demo::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(201,168,76,.5),transparent);
+}
+.vd-head{display:flex;align-items:center;gap:10px;margin-bottom:24px}
+.vd-ico{font-size:28px}
+.vd-title{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--ivory)}
+.vd-sub{font-size:13px;color:var(--muted);margin-top:2px}
+
+.vd-amount-box{
+  background:rgba(201,168,76,.07);border:1px solid rgba(201,168,76,.2);
+  border-radius:16px;padding:20px;text-align:center;margin-bottom:20px;
+}
+.vd-amt-lbl{font-size:10px;color:var(--gold);text-transform:uppercase;letter-spacing:1.5px;font-family:'DM Mono',monospace;margin-bottom:8px}
+.vd-amt{font-family:'Playfair Display',serif;font-size:44px;font-weight:900;color:var(--ivory);letter-spacing:-2px;line-height:1}
+.vd-recip{font-size:12px;color:var(--muted);margin-top:4px}
+
+.vd-reasons{display:flex;flex-direction:column;gap:8px;margin-bottom:20px}
+.vd-reason{display:flex;align-items:center;gap:9px;font-size:12px;color:var(--muted);background:rgba(245,240,232,.03);border:1px solid rgba(245,240,232,.06);border-radius:9px;padding:9px 14px}
+.vd-r-dot{width:5px;height:5px;border-radius:50%;background:var(--gold);flex-shrink:0}
+
+.vd-timer{margin-bottom:20px}
+.vd-t-row{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:7px}
+.vd-t-row span:last-child{font-family:'DM Mono',monospace;color:var(--cream)}
+.vd-t-bar{height:5px;background:rgba(255,255,255,.07);border-radius:3px;overflow:hidden}
+.vd-t-fill{height:100%;background:linear-gradient(90deg,#4a7c59,var(--gold));animation:vdrain 20s linear infinite;border-radius:3px}
+
+.vd-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.vdb-primary{background:var(--gold);color:var(--ink);border:none;border-radius:10px;padding:13px;font-family:'DM Sans',sans-serif;font-weight:700;font-size:13px;cursor:none}
+.vdb-return{background:rgba(74,124,89,.12);color:#6dbf85;border:1px solid rgba(74,124,89,.25);border-radius:10px;padding:13px;font-family:'DM Sans',sans-serif;font-weight:600;font-size:13px;cursor:none}
+
+/* ─── COMPARISON ─── */
+.compare-section{padding:120px 56px}
+.compare-inner{max-width:960px;margin:60px auto 0}
+.compare-table{border:1px solid var(--border);border-radius:20px;overflow:hidden}
+.comp-hdr{
+  display:grid;grid-template-columns:2fr 1fr 1fr 1fr;
+  background:rgba(26,46,32,.8);padding:18px 28px;gap:12px;
+}
+.comp-hdr-cell{font-family:'DM Mono',monospace;font-size:12px;font-weight:500;letter-spacing:.5px}
+.comp-hdr-cell.g{color:var(--gold)}
+.comp-hdr-cell.o{color:var(--muted)}
+.comp-row{
+  display:grid;grid-template-columns:2fr 1fr 1fr 1fr;
+  padding:16px 28px;gap:12px;border-top:1px solid rgba(245,240,232,.04);
+  transition:background .2s;
+}
+.comp-row:hover{background:rgba(255,255,255,.015)}
+.comp-cell{font-size:14px;display:flex;align-items:center;gap:6px;line-height:1.4}
+.comp-cell.feat{color:var(--cream);font-weight:500}
+.comp-cell.yes{color:#6dbf85}
+.comp-cell.no{color:rgba(255,255,255,.2)}
+.comp-cell.part{color:var(--muted)}
+
+/* ─── DOWNLOAD ─── */
+.dl-section{padding:120px 56px 100px}
+.dl-inner{
+  max-width:860px;margin:0 auto;text-align:center;
+  background:linear-gradient(145deg,rgba(26,46,32,.7),rgba(14,26,18,.9));
+  border:1px solid var(--border);border-radius:40px;padding:84px 64px;
+  position:relative;overflow:hidden;
+}
+.dl-inner::before{
+  content:'';position:absolute;top:0;left:15%;right:15%;height:1px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent);
+}
+.dl-inner h2{font-size:clamp(36px,4.5vw,60px);font-weight:900;color:var(--ivory);margin-bottom:16px;line-height:1.05}
+.dl-inner h2 em{font-style:italic;color:var(--gold-lt)}
+.dl-sub{font-size:17px;color:var(--muted);max-width:400px;margin:0 auto 44px;line-height:1.65}
+.dl-btns{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;margin-bottom:32px}
+.dl-btn{
+  display:flex;align-items:center;gap:14px;
+  background:rgba(245,240,232,.05);border:1px solid var(--border);
+  border-radius:14px;padding:16px 26px;
+  cursor:none;text-decoration:none;color:var(--cream);
+  transition:all .25s;backdrop-filter:blur(10px);
+}
+.dl-btn:hover{background:rgba(201,168,76,.08);border-color:rgba(201,168,76,.35);transform:translateY(-2px);box-shadow:0 12px 32px rgba(0,0,0,.3)}
+.dl-ico{font-size:30px}
+.dl-text-sub{font-size:10px;color:var(--muted)}
+.dl-text-name{font-family:'Playfair Display',serif;font-size:17px;font-weight:700}
+.dl-trust{display:flex;justify-content:center;gap:28px;flex-wrap:wrap}
+.trust-item{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted)}
+.trust-item span{font-size:14px}
+
+/* ─── FOOTER ─── */
+footer{
+  padding:36px 56px;border-top:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.ft-logo{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:var(--gold-lt)}
+.ft-copy{font-size:12px;color:var(--muted)}
+.ft-links{display:flex;gap:24px}
+.ft-links a{font-size:12px;color:var(--muted);text-decoration:none;transition:color .2s}
+.ft-links a:hover{color:var(--cream)}
+
+/* ─── REVEAL ─── */
+.rv{opacity:0;transform:translateY(28px);transition:opacity .65s ease,transform .65s ease}
+.rv.show{opacity:1;transform:none}
+.rv-d1{transition-delay:.1s}
+.rv-d2{transition-delay:.2s}
+.rv-d3{transition-delay:.3s}
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:960px){
+  nav{padding:0 24px}
+  .nav-links{display:none}
+  .hero{grid-template-columns:1fr;padding:140px 24px 80px;gap:60px;text-align:center}
+  .hero-ctas,.hero-metrics{justify-content:center}
+  .hero-visual{height:480px}
+  .phone{transform:scale(.85)}
+  .features-section,.vault-section,.compare-section,.dl-section{padding:80px 24px}
+  .feat-switcher{grid-template-columns:1fr;gap:40px}
+  .feat-tabs{position:static;flex-direction:row;overflow-x:auto;gap:8px;padding-bottom:4px}
+  .feat-tab{min-width:160px}
+  .vault-grid{grid-template-columns:1fr;gap:48px}
+  .dl-inner{padding:48px 28px}
+  footer{flex-direction:column;gap:16px;text-align:center;padding:32px 24px}
+}
+</style>
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="cur-r"></div>
+
+<!-- TICKER -->
+<div class="ticker-wrap">
+  <div class="ticker-track" id="tk">
+    <span>🚨 ₹7,000 Cr+ lost to digital payment fraud in India annually</span><span class="sep">◆</span>
+    <span>⚡ New fraud attempt every 3.7 seconds</span><span class="sep">◆</span>
+    <span>📱 UPI fraud cases up 85% year-over-year</span><span class="sep">◆</span>
+    <span>🔒 GarudPay blocked ₹2.4 Cr in fraud this week</span><span class="sep">◆</span>
+    <span>🛡️ Behavioral Coercion Detection — first time in the world</span><span class="sep">◆</span>
+    <span>🚨 ₹7,000 Cr+ lost to digital payment fraud in India annually</span><span class="sep">◆</span>
+    <span>⚡ New fraud attempt every 3.7 seconds</span><span class="sep">◆</span>
+    <span>📱 UPI fraud cases up 85% year-over-year</span><span class="sep">◆</span>
+    <span>🔒 GarudPay blocked ₹2.4 Cr in fraud this week</span><span class="sep">◆</span>
+    <span>🛡️ Behavioral Coercion Detection — first time in the world</span><span class="sep">◆</span>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Garud<span>Pay</span></div>
+  <ul class="nav-links">
+    <li><a href="#features">Features</a></li>
+    <li><a href="#vault">The Vault</a></li>
+    <li><a href="#compare">Compare</a></li>
+    <li><a href="#download">Download</a></li>
+  </ul>
+  <button class="nav-btn">Download Free</button>
+</nav>
+
+<!-- HERO -->
+<section>
+<div class="hero">
+  <div>
+    <div class="hero-eyebrow">
+      <span class="eyebrow-dot"></span>
+      <span class="eyebrow-text">Fraud Protection Active</span>
+    </div>
+    <h1>
+      The only app that<br>
+      <em>stops scammers</em><br>
+      before it's too late.
+      <span class="sub-h">Scammers ki buri nazar — GarudPay ka kuch nahi kar sakti.</span>
+    </h1>
+    <p class="hero-p">
+      Every existing payment app checks if the right person sent money.
+      <strong>GarudPay checks if that person was free to choose.</strong>
+      That's the gap every scammer exploits. Until now.
+    </p>
+    <div class="hero-ctas">
+      <a href="#download" class="btn-gold">🍎 App Store</a>
+      <a href="#download" class="btn-gold">🤖 Google Play</a>
+      <a href="#features" class="btn-ghost">How it works →</a>
+    </div>
+    <div class="hero-metrics">
+      <div>
+        <span class="metric-val">₹<em>7K</em>Cr+</span>
+        <div class="metric-lbl">Annual fraud in India</div>
+      </div>
+      <div>
+        <span class="metric-val"><em>12</em></span>
+        <div class="metric-lbl">Behavioral signals</div>
+      </div>
+      <div>
+        <span class="metric-val"><em>0</em></span>
+        <div class="metric-lbl">Frauds on GarudPay</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-visual">
+    <div class="ring ring-1"></div>
+    <div class="ring ring-2"></div>
+
+    <!-- Score chip -->
+    <div class="chip chip-score">
+      <div class="chip-title" style="color:var(--muted)">Risk Score</div>
+      <div class="chip-val" id="h-score" style="color:#6dbf85">24</div>
+      <div class="chip-sub">↑ Building signals…</div>
+    </div>
+
+    <div class="phone">
+      <div class="notch"></div>
+      <div class="pscreen">
+        <div class="prow">
+          <span class="p-greet">Good morning, Aayushi 👋</span>
+          <div class="p-avatar">A</div>
+        </div>
+        <div class="p-bal-card">
+          <div class="p-bal-lbl">Protected Balance</div>
+          <div class="p-bal-amt">₹1,24,560</div>
+          <div class="p-protected">🔒 GarudPay Shield Active</div>
+        </div>
+        <div class="p-actions">
+          <div class="p-act"><div class="p-act-ico">↗</div><div class="p-act-lbl">Send</div></div>
+          <div class="p-act"><div class="p-act-ico">↙</div><div class="p-act-lbl">Receive</div></div>
+          <div class="p-act"><div class="p-act-ico">📱</div><div class="p-act-lbl">Recharge</div></div>
+          <div class="p-act"><div class="p-act-ico">🏦</div><div class="p-act-lbl">Bank</div></div>
+        </div>
+        <div class="p-section-lbl">Recent Activity</div>
+        <div class="p-tx">
+          <div class="p-tx-ico g">🛒</div>
+          <div class="p-tx-info"><div class="p-tx-name">Amazon Order</div><div class="p-tx-time">Today, 10:32 AM</div></div>
+          <div class="p-tx-amt db">−₹2,499</div>
+        </div>
+        <div class="p-tx">
+          <div class="p-tx-ico g">👨‍👩‍👦</div>
+          <div class="p-tx-info"><div class="p-tx-name">Ramesh bhai</div><div class="p-tx-time">Yesterday</div></div>
+          <div class="p-tx-amt cr">+₹500</div>
+        </div>
+        <div class="p-tx">
+          <div class="p-tx-ico w">🔒</div>
+          <div class="p-tx-info"><div class="p-tx-name">Fraud Blocked!</div><div class="p-tx-time">₹15,000 protected</div></div>
+          <div class="p-tx-amt saved">SAVED</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Vault chip -->
+    <div class="chip chip-vault">
+      <div class="chip-title" style="color:var(--gold)">🔒 Vault Activated</div>
+      <div class="chip-sub" style="margin-top:5px"><span class="chip-dot dot-red"></span>Coercion detected</div>
+      <div class="chip-sub" style="margin-top:3px"><span class="chip-dot dot-gold"></span>₹24,000 protected</div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- FEATURE SWITCHER -->
+<section class="features-section" id="features">
+  <div class="section-hdr rv">
+    <div class="tag">How It Works</div>
+    <h2>Everything banks never<br>thought to build.</h2>
+    <p>Five layers of protection that activate silently, work instantly, and never slow down a legitimate payment.</p>
+  </div>
+
+  <div class="feat-switcher">
+    <!-- LEFT: TABS -->
+    <div class="feat-tabs rv rv-d1" id="feat-tabs">
+      <div class="feat-tab active" data-tab="0">
+        <span class="feat-tab-icon">🧠</span>
+        <div class="feat-tab-name">Behavioral Detection</div>
+        <div class="feat-tab-desc">Silently monitors 12 signals while you transact — typing speed, copy-paste, recent calls, hesitation. No other app does this.</div>
+      </div>
+      <div class="feat-tab" data-tab="1">
+        <span class="feat-tab-icon">🔒</span>
+        <div class="feat-tab-name">The Smart Vault</div>
+        <div class="feat-tab-desc">Suspicious payment? Money is held in a tamper-proof smart contract for 24 hours. Not by us — by code. No one can touch it.</div>
+      </div>
+      <div class="feat-tab" data-tab="2">
+        <span class="feat-tab-icon">🛡️</span>
+        <div class="feat-tab-name">Override Protection</div>
+        <div class="feat-tab-desc">Want to release a held payment? Three deliberate confirmations required — breaking the scammer's urgency weapon.</div>
+      </div>
+      <div class="feat-tab" data-tab="3">
+        <span class="feat-tab-icon">⛓️</span>
+        <div class="feat-tab-name">Fraud Registry</div>
+        <div class="feat-tab-desc">Scammer flagged by one user? Blocked for the entire network. Permanently recorded on blockchain — no one can delete it.</div>
+      </div>
+    </div>
+
+    <!-- RIGHT: PANELS -->
+    <div class="feat-panel-wrap rv rv-d2" id="feat-panels">
+
+      <!-- Panel 0: Behavioral Detection -->
+      <div class="feat-panel active" id="panel-0">
+        <div class="panel-card">
+          <div class="panel-ui">
+            <div class="panel-label">Live Signal Analysis</div>
+            <div class="panel-title">Reading what<br>you can't see</div>
+            <div class="sig-bars" id="sig-bars">
+              <div class="sig-bar-row">
+                <span class="sig-bar-lbl">Copy-paste detected</span>
+                <div class="sig-bar-track"><div class="sig-bar-fill red" style="width:0%" data-w="90%"></div></div>
+                <span class="sig-bar-val">+30</span>
+              </div>
+              <div class="sig-bar-row">
+                <span class="sig-bar-lbl">Unknown recipient</span>
+                <div class="sig-bar-track"><div class="sig-bar-fill red" style="width:0%" data-w="75%"></div></div>
+                <span class="sig-bar-val">+20</span>
+              </div>
+              <div class="sig-bar-row">
+                <span class="sig-bar-lbl">Post-call payment</span>
+                <div class="sig-bar-track"><div class="sig-bar-fill red" style="width:0%" data-w="85%"></div></div>
+                <span class="sig-bar-val">+25</span>
+              </div>
+              <div class="sig-bar-row">
+                <span class="sig-bar-lbl">Rushed confirmation</span>
+                <div class="sig-bar-track"><div class="sig-bar-fill amber" style="width:0%" data-w="65%"></div></div>
+                <span class="sig-bar-val">+15</span>
+              </div>
+              <div class="sig-bar-row">
+                <span class="sig-bar-lbl">Large unusual amount</span>
+                <div class="sig-bar-track"><div class="sig-bar-fill amber" style="width:0%" data-w="55%"></div></div>
+                <span class="sig-bar-val">+15</span>
+              </div>
+              <div class="sig-bar-row">
+                <span class="sig-bar-lbl">Normal transaction history</span>
+                <div class="sig-bar-track"><div class="sig-bar-fill green" style="width:0%" data-w="40%"></div></div>
+                <span class="sig-bar-val">−5</span>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:14px;margin-top:auto;padding-top:12px;border-top:1px solid rgba(255,255,255,.06)">
+              <div style="font-family:'DM Mono',monospace;font-size:11px;color:var(--muted)">Final Risk Score</div>
+              <div style="font-family:'Playfair Display',serif;font-size:28px;font-weight:700;color:#c0453a" id="panel0-score">0</div>
+              <div style="font-size:12px;color:var(--muted)">→ Vault activated</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel 1: Smart Vault -->
+      <div class="feat-panel" id="panel-1">
+        <div class="panel-card">
+          <div class="panel-ui">
+            <div class="panel-label">Smart Contract Escrow</div>
+            <div class="panel-title">Your money, held<br>by mathematics</div>
+            <div class="vault-mock">
+              <div class="vault-ico">🔒</div>
+              <div class="vault-mock-amt">₹24,000</div>
+              <div class="vault-mock-lbl">Protected in Smart Contract Vault</div>
+              <div class="vault-timer-bar"><div class="vault-timer-fill"></div></div>
+              <div class="vault-timer-txt">Auto-returns in 23:47:22 if unconfirmed</div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:8px">
+              <div style="text-align:center;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:10px;padding:12px">
+                <div style="font-size:20px;margin-bottom:4px">👤</div>
+                <div style="font-size:11px;color:var(--muted)">You can release</div>
+              </div>
+              <div style="text-align:center;background:rgba(139,58,47,.08);border:1px solid rgba(139,58,47,.2);border-radius:10px;padding:12px">
+                <div style="font-size:20px;margin-bottom:4px">🚫</div>
+                <div style="font-size:11px;color:var(--muted)">Scammer can't touch</div>
+              </div>
+              <div style="text-align:center;background:rgba(139,58,47,.08);border:1px solid rgba(139,58,47,.2);border-radius:10px;padding:12px">
+                <div style="font-size:20px;margin-bottom:4px">🔐</div>
+                <div style="font-size:11px;color:var(--muted)">We can't touch either</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel 2: Override -->
+      <div class="feat-panel" id="panel-2">
+        <div class="panel-card">
+          <div class="panel-ui">
+            <div class="panel-label">Psychological Mirror</div>
+            <div class="panel-title">One second of<br>doubt saves everything</div>
+            <div class="override-checks">
+              <div class="ov-check">
+                <div class="ov-box checked">✓</div>
+                <span>I personally know this account — it's not someone I met online today</span>
+              </div>
+              <div class="ov-check">
+                <div class="ov-box"></div>
+                <span>No one called me and asked me to make this payment urgently</span>
+              </div>
+              <div class="ov-check">
+                <div class="ov-box"></div>
+                <span>I am making this payment of my own free will, without pressure</span>
+              </div>
+            </div>
+            <div style="background:rgba(201,168,76,.06);border:1px solid rgba(201,168,76,.15);border-radius:12px;padding:14px;margin-top:8px">
+              <div style="font-size:12px;color:var(--muted);line-height:1.55">
+                <strong style="color:var(--gold-lt)">Why three checkboxes?</strong> Scammers use urgency. These three questions break the urgency spell. A genuine sender ticks them in 15 seconds. A coerced victim pauses at checkbox 2.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel 3: Fraud Registry -->
+      <div class="feat-panel" id="panel-3">
+        <div class="panel-card">
+          <div class="panel-ui">
+            <div class="panel-label">Blockchain Fraud Registry</div>
+            <div class="panel-title">Scammers flagged<br>once, blocked forever</div>
+            <div class="registry-list">
+              <div class="reg-entry flagged">
+                <div class="reg-ico">⚠️</div>
+                <div class="reg-info">
+                  <div class="reg-name">HDFC •••• 4821</div>
+                  <div class="reg-sub">Reported by 14 victims · ₹8.2L total fraud</div>
+                </div>
+                <div class="reg-badge badge-block">BLOCKED</div>
+              </div>
+              <div class="reg-entry flagged">
+                <div class="reg-ico">⚠️</div>
+                <div class="reg-info">
+                  <div class="reg-name">SBI •••• 7743</div>
+                  <div class="reg-sub">Mule account · Reported by 6 victims</div>
+                </div>
+                <div class="reg-badge badge-block">BLOCKED</div>
+              </div>
+              <div class="reg-entry">
+                <div class="reg-ico">✅</div>
+                <div class="reg-info">
+                  <div class="reg-name">Kotak •••• 2218</div>
+                  <div class="reg-sub">312 successful transactions · No reports</div>
+                </div>
+                <div class="reg-badge badge-safe">TRUSTED</div>
+              </div>
+              <div class="reg-entry">
+                <div class="reg-ico">✅</div>
+                <div class="reg-info">
+                  <div class="reg-name">Axis •••• 9901</div>
+                  <div class="reg-sub">88 transactions · Community verified</div>
+                </div>
+                <div class="reg-badge badge-safe">TRUSTED</div>
+              </div>
+            </div>
+            <div style="font-size:11px;color:var(--muted);margin-top:8px;font-family:'DM Mono',monospace">Entries are permanent · No one can delete · Not even us</div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /feat-panel-wrap -->
+  </div><!-- /feat-switcher -->
+</section>
+
+<!-- VAULT EXPLAINER -->
+<section class="vault-section" id="vault">
+  <div class="vault-inner">
+    <div class="rv" style="text-align:center;margin-bottom:8px">
+      <div class="tag">The Vault</div>
+    </div>
+    <div class="vault-grid">
+      <div class="vault-story rv">
+        <h3>Scammers have one weapon.<br>We took it away.</h3>
+        <p>Urgency. That's all they have. Every scam — CBI officer, kidnapped grandson, investment scheme — relies on making you act before you think.</p>
+        <blockquote>"The vault doesn't accuse you. It gives you 24 hours to be sure."</blockquote>
+        <p>If it's a genuine payment, you confirm and it releases. If it was a scam, you just saved everything you worked for. One button. Your choice. Your money.</p>
+        <div class="vault-nums">
+          <div>
+            <span class="vn-val red">90s</span>
+            <div class="vn-lbl">Scammer's window</div>
+          </div>
+          <div>
+            <span class="vn-val gold">24h</span>
+            <div class="vn-lbl">Your review window</div>
+          </div>
+          <div>
+            <span class="vn-val green">100%</span>
+            <div class="vn-lbl">Returned if cancelled</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="vault-demo rv rv-d1">
+        <div class="vd-head">
+          <span class="vd-ico">🔒</span>
+          <div>
+            <div class="vd-title">Payment Paused</div>
+            <div class="vd-sub">We've protected this transaction</div>
+          </div>
+        </div>
+        <div class="vd-amount-box">
+          <div class="vd-amt-lbl">Amount Held Safe</div>
+          <div class="vd-amt">₹24,000</div>
+          <div class="vd-recip">→ Unknown Account (First time recipient)</div>
+        </div>
+        <div class="vd-reasons">
+          <div class="vd-reason"><span class="vd-r-dot"></span>Account number was copy-pasted</div>
+          <div class="vd-reason"><span class="vd-r-dot"></span>Recipient account never used before</div>
+          <div class="vd-reason"><span class="vd-r-dot"></span>40-minute call ended 2 min before payment</div>
+          <div class="vd-reason"><span class="vd-r-dot"></span>Confirmation screen read in 1.1 seconds</div>
+        </div>
+        <div class="vd-timer">
+          <div class="vd-t-row">
+            <span>Auto-returns in</span>
+            <span id="vault-cd">23:59:42</span>
+          </div>
+          <div class="vd-t-bar"><div class="vd-t-fill"></div></div>
+        </div>
+        <div class="vd-btns">
+          <button class="vdb-primary">Override & Release</button>
+          <button class="vdb-return">Return My Money</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMPARE -->
+<section class="compare-section" id="compare">
+  <div style="text-align:center" class="rv">
+    <div class="tag">The Honest Comparison</div>
+    <h2 style="font-family:'Playfair Display',serif;font-size:clamp(32px,4vw,52px);font-weight:700;color:var(--ivory);margin-bottom:14px">What no other app will tell you</h2>
+    <p style="font-size:17px;color:var(--muted);max-width:500px;margin:0 auto">Every payment app protects the transaction. Only GarudPay protects the person making it.</p>
+  </div>
+  <div class="compare-inner rv rv-d1">
+    <div class="compare-table">
+      <div class="comp-hdr">
+        <div class="comp-hdr-cell" style="color:var(--muted)">Protection Feature</div>
+        <div class="comp-hdr-cell g">GarudPay</div>
+        <div class="comp-hdr-cell o">PhonePe / GPay</div>
+        <div class="comp-hdr-cell o">Your Bank</div>
+      </div>
+      <div class="comp-row"><div class="comp-cell feat">Detects coercion behavior in real time</div><div class="comp-cell yes">✓ Yes</div><div class="comp-cell no">✗ No</div><div class="comp-cell no">✗ No</div></div>
+      <div class="comp-row"><div class="comp-cell feat">Holds suspected fraud in escrow vault</div><div class="comp-cell yes">✓ Yes</div><div class="comp-cell no">✗ No</div><div class="comp-cell no">✗ No</div></div>
+      <div class="comp-row"><div class="comp-cell feat">Smart contract — nobody controls your money</div><div class="comp-cell yes">✓ Yes</div><div class="comp-cell no">✗ No</div><div class="comp-cell no">✗ No</div></div>
+      <div class="comp-row"><div class="comp-cell feat">Shared & permanent fraud account registry</div><div class="comp-cell yes">✓ Yes</div><div class="comp-cell no">✗ No</div><div class="comp-cell no">✗ No</div></div>
+      <div class="comp-row"><div class="comp-cell feat">Detects post-call payment urgency</div><div class="comp-cell yes">✓ Yes</div><div class="comp-cell no">✗ No</div><div class="comp-cell no">✗ No</div></div>
+      <div class="comp-row"><div class="comp-cell feat">Instant refund if you cancel vault payment</div><div class="comp-cell yes">✓ Instant</div><div class="comp-cell part">Sometimes</div><div class="comp-cell part">1–7 days</div></div>
+      <div class="comp-row"><div class="comp-cell feat">No blockchain wallet setup needed</div><div class="comp-cell yes">✓ Yes</div><div class="comp-cell yes">✓ Yes</div><div class="comp-cell yes">✓ Yes</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- DOWNLOAD -->
+<section class="dl-section" id="download">
+  <div class="dl-inner rv">
+    <div class="tag">Download GarudPay</div>
+    <h2>Don't wait to become<br>the next <em>victim.</em></h2>
+    <p class="dl-sub">Free to download. Free to use. Your protection activates the moment you install. Join lakhs of Indians who pay fearlessly.</p>
+    <div class="dl-btns">
+      <a href="#" class="dl-btn">
+        <span class="dl-ico">🍎</span>
+        <div>
+          <div class="dl-text-sub">Download on the</div>
+          <div class="dl-text-name">App Store</div>
+        </div>
+      </a>
+      <a href="#" class="dl-btn">
+        <span class="dl-ico">🤖</span>
+        <div>
+          <div class="dl-text-sub">Get it on</div>
+          <div class="dl-text-name">Google Play</div>
+        </div>
+      </a>
+    </div>
+    <div class="dl-trust">
+      <div class="trust-item"><span>🔒</span> UPI Enabled</div>
+      <div class="trust-item"><span>⛓️</span> Blockchain Secured</div>
+      <div class="trust-item"><span>🇮🇳</span> Made in India</div>
+      <div class="trust-item"><span>⭐</span> 4.9 / 5 Rating</div>
+      <div class="trust-item"><span>🛡️</span> RBI Compliant</div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="ft-logo">GarudPay</div>
+  <div class="ft-copy">© 2025 GarudPay · Fraud Ka Ant.</div>
+  <div class="ft-links">
+    <a href="#">Privacy</a>
+    <a href="#">Terms</a>
+    <a href="#">Security</a>
+    <a href="#">Contact</a>
+  </div>
+</footer>
+
+<!-- BACKGROUND CANVAS -->
+<canvas id="bgc" style="position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.5"></canvas>
+
+<script>
+/* ── CURSOR ── */
+const cur = document.getElementById('cur');
+const curR = document.getElementById('cur-r');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px'});
+(function animR(){rx+=(mx-rx)*.13;ry+=(my-ry)*.13;curR.style.left=rx+'px';curR.style.top=ry+'px';requestAnimationFrame(animR)})();
+document.querySelectorAll('a,button,.feat-tab,.dl-btn').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cur.style.width='6px';cur.style.height='6px';curR.style.width='48px';curR.style.height='48px';curR.style.borderColor='rgba(201,168,76,.6)'});
+  el.addEventListener('mouseleave',()=>{cur.style.width='10px';cur.style.height='10px';curR.style.width='34px';curR.style.height='34px';curR.style.borderColor='rgba(201,168,76,.45)'});
+});
+
+/* ── BACKGROUND CANVAS ── */
+const bgc=document.getElementById('bgc');
+const bctx=bgc.getContext('2d');
+let BW=bgc.width=window.innerWidth,BH=bgc.height=window.innerHeight;
+window.addEventListener('resize',()=>{BW=bgc.width=window.innerWidth;BH=bgc.height=window.innerHeight});
+const pts=Array.from({length:50},()=>({x:Math.random()*BW,y:Math.random()*BH,vx:(Math.random()-.5)*.25,vy:(Math.random()-.5)*.25,r:Math.random()*1.2+.4}));
+(function drawBg(){
+  bctx.clearRect(0,0,BW,BH);
+  pts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>BW)p.vx*=-1;if(p.y<0||p.y>BH)p.vy*=-1;bctx.beginPath();bctx.arc(p.x,p.y,p.r,0,Math.PI*2);bctx.fillStyle='rgba(201,168,76,.25)';bctx.fill()});
+  for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){const d=Math.hypot(pts[i].x-pts[j].x,pts[i].y-pts[j].y);if(d<110){bctx.beginPath();bctx.moveTo(pts[i].x,pts[i].y);bctx.lineTo(pts[j].x,pts[j].y);bctx.strokeStyle=`rgba(74,124,89,${.04*(1-d/110)})`;bctx.lineWidth=.5;bctx.stroke()}}
+  requestAnimationFrame(drawBg);
+})();
+
+/* ── HERO SCORE CHIP ── */
+const hsEl=document.getElementById('h-score');
+let hs=0;
+setTimeout(()=>{
+  const t=setInterval(()=>{
+    hs+=2;hsEl.textContent=hs;
+    if(hs<40)hsEl.style.color='#6dbf85';
+    else if(hs<70)hsEl.style.color='#c9a84c';
+    else hsEl.style.color='#c0453a';
+    if(hs>=72)clearInterval(t);
+  },55);
+},800);
+
+/* ── FEATURE TAB SWITCHER ── */
+let activeTab=0;
+let barAnimDone=false;
+
+function animateBars(){
+  if(barAnimDone)return;
+  barAnimDone=true;
+  let score=0;
+  const scoreEl=document.getElementById('panel0-score');
+  document.querySelectorAll('#sig-bars .sig-bar-fill').forEach((bar,i)=>{
+    setTimeout(()=>{
+      bar.style.width=bar.dataset.w;
+      const pts=[30,20,25,15,15,-5];
+      score+=pts[i];
+      if(scoreEl)scoreEl.textContent=score;
+    },i*120);
+  });
+}
+
+function switchTab(idx){
+  const tabs=document.querySelectorAll('.feat-tab');
+  const panels=document.querySelectorAll('.feat-panel');
+  tabs.forEach(t=>t.classList.remove('active'));
+  panels.forEach(p=>p.classList.remove('active'));
+  tabs[idx].classList.add('active');
+  panels[idx].classList.add('active');
+  activeTab=idx;
+  if(idx===0)setTimeout(animateBars,300);
+}
+
+document.querySelectorAll('.feat-tab').forEach((tab,i)=>{
+  tab.addEventListener('click',()=>switchTab(i));
+});
+
+// Auto-cycle tabs every 4s
+let autoCycle=setInterval(()=>{switchTab((activeTab+1)%4)},4000);
+document.getElementById('feat-tabs').addEventListener('mouseenter',()=>clearInterval(autoCycle));
+document.getElementById('feat-tabs').addEventListener('mouseleave',()=>{autoCycle=setInterval(()=>{switchTab((activeTab+1)%4)},4000)});
+
+// Animate bars when features section enters view
+const featSection=document.querySelector('.features-section');
+new IntersectionObserver(entries=>{if(entries[0].isIntersecting)setTimeout(animateBars,500)},{threshold:.3}).observe(featSection);
+
+/* ── SCROLL REVEAL ── */
+const rvEls=document.querySelectorAll('.rv');
+new IntersectionObserver((entries)=>{entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('show')})},{threshold:.1}).observe(document.body);
+// batch observe
+rvEls.forEach(el=>{
+  new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('show')})},{threshold:.08}).observe(el);
+});
+
+/* ── VAULT COUNTDOWN ── */
+function updateVaultCd(){
+  const el=document.getElementById('vault-cd');
+  if(!el)return;
+  const n=new Date();
+  const s=(24*3600)-(n.getHours()*3600+n.getMinutes()*60+n.getSeconds());
+  const h=Math.floor(s/3600),m=Math.floor((s%3600)/60),sc=s%60;
+  el.textContent=`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(sc).padStart(2,'0')}`;
+}
+setInterval(updateVaultCd,1000);updateVaultCd();
+
+/* ── SMOOTH SCROLL ── */
+document.querySelectorAll('a[href^="#"]').forEach(a=>{
+  a.addEventListener('click',e=>{e.preventDefault();const t=document.querySelector(a.getAttribute('href'));if(t)t.scrollIntoView({behavior:'smooth'})});
+});
+</script>
+</body>
+</html>
